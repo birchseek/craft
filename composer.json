@@ -1,0 +1,64 @@
+{
+  "name": "birchseek/craft-birchseek",
+  "description": "Receives articles from BirchSeek and saves them as entries, with images, SEO fields and structured data.",
+  "type": "craft-plugin",
+  "keywords": ["craft", "cms", "craftcms", "craft-plugin", "seo", "content", "articles", "structured data", "webhook"],
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "BirchSeek",
+      "email": "contact@birchseek.com",
+      "homepage": "https://birchseek.com"
+    }
+  ],
+  "support": {
+    "email": "contact@birchseek.com",
+    "issues": "https://github.com/birchseek/craft/issues",
+    "source": "https://github.com/birchseek/craft",
+    "docs": "https://github.com/birchseek/craft/blob/main/README.md"
+  },
+  "require": {
+    "php": "^8.2",
+    "craftcms/cms": "^5.8.0"
+  },
+  "require-dev": {
+    "craftcms/ckeditor": "^5.0",
+    "craftcms/ecs": "dev-main",
+    "craftcms/phpstan": "dev-main",
+    "phpstan/phpstan": "^2.0",
+    "phpunit/phpunit": "^11.5"
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "autoload": {
+    "psr-4": {
+      "birchseek\\craft\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "birchseek\\crafttests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "check-cs": "ecs check --ansi",
+    "fix-cs": "ecs check --ansi --fix",
+    "phpstan": "phpstan --memory-limit=1G",
+    "test": "phpunit"
+  },
+  "config": {
+    "allow-plugins": {
+      "craftcms/plugin-installer": true,
+      "yiisoft/yii2-composer": true
+    }
+  },
+  "extra": {
+    "name": "BirchSeek",
+    "handle": "birchseek",
+    "class": "birchseek\\craft\\Plugin",
+    "developer": "BirchSeek",
+    "developerUrl": "https://birchseek.com",
+    "documentationUrl": "https://github.com/birchseek/craft/blob/main/README.md",
+    "changelogUrl": "https://raw.githubusercontent.com/birchseek/craft/main/CHANGELOG.md"
+  }
+}

@@ -1,0 +1,145 @@
+{% import '_includes/forms.twig' as forms %}
+
+{% set parts = {
+    body: ['Text'|t('birchseek'), 'CKEditor, Redactor, plain text or a Markdown field.'|t('birchseek')],
+    summary: ['Summary'|t('birchseek'), null],
+    image: ['Featured image'|t('birchseek'), null],
+    tags: ['Tags'|t('birchseek'), 'A categories or tags field. A tag that does not exist is made.'|t('birchseek')],
+    seo: ['SEOmatic'|t('birchseek'), 'The SEO Settings field gets the SEO title, description and image.'|t('birchseek')],
+    seoTitle: ['SEO title'|t('birchseek'), null],
+    seoDescription: ['SEO description'|t('birchseek'), null],
+} %}
+
+<h2>{{ 'Connection'|t('birchseek') }}</h2>
+
+<div class="readable">
+    <ol>
+        <li>{{ 'In BirchSeek, add a Webhook connector with the endpoint URL below.'|t('birchseek') }}</li>
+        <li>{{ 'Paste its signing secret here, select where the articles go, and save.'|t('birchseek') }}</li>
+        <li>{{ 'In BirchSeek, click “Send a test”.'|t('birchseek') }}</li>
+    </ol>
+</div>
+
+{% embed '_includes/forms/field.twig' with {
+    label: 'Endpoint URL'|t('birchseek'),
+    id: 'endpoint',
+} %}
+    {% block input %}
+        {% include '_includes/forms/copytext.twig' with { id: 'endpoint', value: endpoint, buttonId: 'endpoint-copy' } only %}
+    {% endblock %}
+{% endembed %}
+
+{{ forms.passwordField({
+    label: 'Signing secret'|t('birchseek'),
+    instructions: 'Paste the secret, or type the name of an environment variable, such as `$BIRCHSEEK_SECRET`. A pasted secret goes into the project config files.'|t('birchseek'),
+    tip: settings.secret starts with '$'
+        ? 'The secret comes from {name}.'|t('birchseek', { name: settings.secret })
+        : (settings.secret ? 'A secret is saved. Type a new one to replace it.'|t('birchseek')),
+    id: 'secret',
+    name: 'secret',
+    autocomplete: 'new-password',
+}) }}
+
+{% embed '_includes/forms/field.twig' with {
+    label: 'Last delivery'|t('birchseek'),
+    id: 'delivery',
+} %}
+    {% block input %}
+        {% if not delivery %}
+            {{ 'No article received yet.'|t('birchseek') }}
+        {% else %}
+            {{ delivery.time|datetime('short') }}: {{ delivery.title }}.
+            {% if delivery.error is null %}
+                {{ 'Saved as {status}, entry {id}.'|t('birchseek', { status: delivery.result.status, id: delivery.result.id }) }}
+            {% else %}
+                {{ 'Failed: {error}'|t('birchseek', { error: delivery.error }) }}
+            {% endif %}
+        {% endif %}
+    {% endblock %}
+{% endembed %}
+
+<hr>
+<h2>{{ 'Entries'|t('birchseek') }}</h2>
+
+{% set targets = settings.targets() %}
+{% set selected = settings.target ?: (targets[0].value ?? '') %}
+
+{{ forms.selectField({
+    label: 'Section and entry type'|t('birchseek'),
+    id: 'target',
+    name: 'target',
+    options: targets|map(t => { value: t.value, label: t.label }),
+    value: selected,
+    required: true,
+    errors: settings.getErrors('target'),
+    toggle: true,
+    targetPrefix: 'target-',
+}) }}
+
+{% for target in targets %}
+    <div id="target-{{ target.value }}"{% if target.value != selected %} class="hidden"{% endif %}>
+        {% for part, options in target.fields %}
+            {% if options or part == 'body' %}
+                {{ forms.selectField({
+                    label: parts[part][0],
+                    instructions: parts[part][1],
+                    id: "field-#{loop.parent.loop.index}-#{part}",
+                    name: "fields[#{target.value}][#{part}]",
+                    options: [{ value: '', label: 'None'|t('birchseek') }]|merge(options|map((name, handle) => { value: handle, label: name })),
+                    value: target.value == settings.target
+                        ? (settings.fields[part] ?? '')
+                        : (not settings.target and part in ['body', 'image', 'tags', 'seo'] ? options|keys|first),
+                    required: part == 'body',
+                    errors: part == 'body' and target.value == selected ? settings.getErrors('fields'),
+                }) }}
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endfor %}
+
+{{ forms.selectField({
+    label: 'Format for a plain text field'|t('birchseek'),
+    instructions: 'CKEditor and Redactor fields always get HTML.'|t('birchseek'),
+    id: 'plainTextFormat',
+    name: 'plainTextFormat',
+    options: [{ value: 'markdown', label: 'Markdown' }, { value: 'html', label: 'HTML' }],
+    value: settings.plainTextFormat,
+}) }}
+
+{% set volumes = craft.app.volumes.getAllVolumes() %}
+
+{{ forms.selectField({
+    label: 'Volume for images'|t('birchseek'),
+    instructions: 'The images go into the folder “birchseek”. With no volume, they stay on BirchSeek.'|t('birchseek'),
+    id: 'volume',
+    name: 'volume',
+    options: [{ value: '', label: 'None'|t('birchseek') }]|merge(volumes|map(v => { value: v.uid, label: v.name|t('site') })),
+    value: settings.volume ?: (settings.target ? '' : volumes[0].uid ?? ''),
+}) }}
+
+{{ forms.elementSelectField({
+    label: 'Author'|t('birchseek'),
+    id: 'author',
+    name: 'author',
+    elementType: 'craft\\elements\\User',
+    elements: [settings.author() ?? (settings.author ? null : currentUser)]|filter,
+    single: true,
+    required: true,
+    errors: settings.getErrors('author'),
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Enable new entries'|t('birchseek'),
+    instructions: 'When this is off, a new entry is disabled and you enable it. An update keeps the status that you set.'|t('birchseek'),
+    id: 'publish',
+    name: 'publish',
+    on: settings.publish,
+}) }}
+
+{{ forms.lightswitchField({
+    label: 'Meta tags'|t('birchseek'),
+    instructions: 'Adds the description, the Open Graph tags and the canonical link to article pages. Turn this off when your templates have them. With SEOmatic, the plugin does not add them.'|t('birchseek'),
+    id: 'metaTags',
+    name: 'metaTags',
+    on: settings.metaTags,
+}) }}
