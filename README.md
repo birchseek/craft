@@ -43,6 +43,9 @@ php craft plugin/install birchseek
 | SEO title, description, image | The SEO Settings field of SEOmatic, or plain text fields |
 | Structured data | JSON-LD in the head of the entry page |
 
+The text from BirchSeek starts with the title as an h1. The plugin takes this heading out, because the
+page already has the title. It keeps a different h1.
+
 CKEditor and Redactor fields get HTML. A plain text field gets Markdown or HTML, as you select. To
 show the Markdown with its tables, use `{{ entry.myField|md('gfm') }}`.
 

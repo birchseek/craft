@@ -13,7 +13,7 @@ use Throwable;
  */
 final class Receiver
 {
-    private const NAME = 'craft/1.0.0';
+    private const NAME = 'craft/1.0.1';
 
     public function __construct(
         private readonly string $secret,
